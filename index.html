@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Järjestäminen – visualisoinnit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=STIX+Two+Text:wght@400&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141416);--ink:light-dark(#1d1d1f,#ececec);--mute:light-dark(#5f6368,#a3a3a8);--rule:light-dark(#e3e3e3,#2e2e33);--panel:light-dark(#f5f5f5,#1d1d21);--red:light-dark(#e10e49,#ff5c85);--shade:light-dark(#bfbfbf,#5b5b61);--cell:light-dark(#ffffff,#1b1b1f);--hl:light-dark(#fde7ee,#3a1a24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lato,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{color:var(--red);font-weight:900;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:clamp(26px,3vw,34px)}
+h2 span{color:var(--mute);font-weight:400;font-size:.62em;margin-left:.4em}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{border-bottom:1px solid var(--rule)}
+.hero .kick{font-weight:700;color:var(--mute);margin:0 0 6px}
+.hero p.intro{max-width:70ch;margin:14px 0 20px}
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--rule);border-radius:22px;color:var(--ink);text-decoration:none;font-weight:700}
+.toc a:hover{border-color:var(--red);color:var(--red)}
+</style>
+<header class="band hero"><div class="wrap">
+  <p class="kick">Algoritmit ja tietorakenteet · Rekursio ja järjestäminen</p>
+  <h1>Järjestäminen – visualisoinnit</h1>
+  <p class="intro">Jokainen kuva piirtyy askel kerrallaan, ja oikealla korostuu se pseudokoodin rivi, joka on suorituksessa. Harmaa ruutu on kulloinkin siirrettävä alkio tai jakoalkio, punaisella reunuksella merkityt ruudut ovat vertailussa. Voit kokeilla myös omaa taulukkoa oletustaulukkojen lisäksi.</p>
+  <nav class="toc"><a href="#lisays">Lisäysjärjestäminen</a><a href="#lomitus">Lomitusjärjestäminen</a><a href="#pika">Pikajärjestäminen</a><a href="#vertailu">Vertailu</a></nav>
+</div></header>
+
+<style>
+.alg{border-bottom:1px solid var(--rule)}
+.alg .lead{max-width:72ch;margin:12px 0 24px}
+.widget{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
+@media(max-width:980px){.widget{grid-template-columns:minmax(0,1fr)}}
+.w-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);cursor:pointer;font-weight:700}
+.btn:hover{border-color:var(--ink)}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff;min-width:116px}
+.w-count{font:600 14px "Source Code Pro",monospace;color:var(--mute);margin-left:auto;white-space:nowrap}
+.w-speed{min-height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:0 8px}
+.w-msg{min-height:82px;margin:14px 0 4px;padding:12px 16px;background:var(--panel);border-left:4px solid var(--red);border-radius:0 8px 8px 0}
+.w-msg b{color:var(--red)}
+.w-stack{font:13px/1.5 "Source Code Pro",monospace;color:var(--mute);min-height:20px;margin:6px 0 8px;overflow-wrap:anywhere}
+.w-fig{overflow-x:auto;padding:6px 0 10px}
+.w-fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
+.c-cell{fill:var(--cell);stroke:var(--ink);stroke-width:1}
+.c-cell.sh{fill:var(--shade)}
+.c-mark{fill:none;stroke:var(--red);stroke-width:3}
+.c-num{font:21px "STIX Two Text",Georgia,serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.c-div{stroke:var(--ink);stroke-width:1.4}
+.c-ptr{font:700 13px Lato,sans-serif;fill:var(--red);text-anchor:middle}
+.c-arr{fill:none;stroke:var(--mute);stroke-width:1.2}
+.new{animation:fadein .35s ease-out}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.w-side h3{font-size:15px;margin:0 0 6px;color:var(--mute)}
+.w-code{margin:0;padding:12px 0;background:var(--panel);border-radius:10px;font:14px/1.65 "Source Code Pro",monospace;overflow-x:auto}
+.w-code div{padding:0 14px;white-space:pre;border-left:4px solid transparent}
+.w-code div.on{background:var(--hl);border-left-color:var(--red);font-weight:600}
+.w-in{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.w-in label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);flex:1 1 180px}
+.w-in input{min-height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:0 10px;width:100%}
+.w-err{color:var(--red);font-size:14px;margin:6px 0 0;min-height:1.2em;flex-basis:100%}
+.note{max-width:72ch;color:var(--mute);margin:22px 0 0;font-size:16px}
+</style>
+
+<section class="band alg" id="lisays"><div class="wrap">
+  <h2>Lisäysjärjestäminen <span>insertion sort</span></h2>
+  <p class="lead">Lisäysjärjestäminen käy taulukon läpi vasemmalta oikealle. Kun algoritmi tulee kohtaan <i>i</i>, se siirtää kohdan alkion vaihto kerrallaan oikeaan paikkaan taulukon alkuosassa, jolloin alkuosa on sen jälkeen järjestyksessä. Pystyviiva erottaa käsitellyn alkuosan muusta taulukosta.</p>
+  <div class="widget" data-alg="ins"></div>
+  <p class="note">Mitä lähempänä taulukko on valmiiksi järjestystä, sitä vähemmän vaihtoja tarvitaan: järjestetylle taulukolle aikaa kuluu O(n), käänteiselle O(n²). Vaihtojen määrä on täsmälleen taulukon inversioiden määrä – kokeile esimerkiksi taulukkoa 6 5 4 3 2 1.</p>
+</div></section>
+
+<section class="band alg" id="lomitus"><div class="wrap">
+  <h2>Lomitusjärjestäminen <span>merge sort</span></h2>
+  <p class="lead">Taulukko jaetaan rekursiivisesti kahtia, kunnes osissa on yksi alkio (perustapaus). Paluumatkalla järjestetyt osataulukot lomitetaan: kummankin osan kärjestä otetaan aina pienempi alkio aputaulukkoon <code>help</code>. Kuva rakentuu samassa järjestyksessä kuin rekursio etenee, ja lopuksi siitä tulee kalvojen puu.</p>
+  <div class="widget" data-alg="mer"></div>
+  <p class="note">Rekursiotasoja on noin log n, ja jokaisella tasolla lomitus käy alkiot läpi lineaarisessa ajassa O(n). Yhteensä aikaa kuluu siis O(n log n) aina, mutta aputaulukko vie O(n) lisämuistia.</p>
+</div></section>
+
+<section class="band alg" id="pika"><div class="wrap">
+  <h2>Pikajärjestäminen <span>quick sort</span></h2>
+  <p class="lead">Osataulukosta valitaan jakoalkio (pivot), tässä osan ensimmäinen alkio. Alkioita siirrellään niin, että jakoalkiota pienemmät päätyvät sen vasemmalle ja muut oikealle puolelle. Jakoalkio on silloin lopullisella paikallaan, ja molemmat puolet järjestetään rekursiivisesti. Jokaisesta osasta piirretään kaksi riviä: tilanne ennen ja jälkeen jaon.</p>
+  <div class="widget" data-alg="qui"></div>
+  <p class="note">Jos jakoalkio jakaa osan suunnilleen kahtia, aikaa kuluu O(n log n). Jos taulukko on jo järjestyksessä tai kaikki alkiot ovat samoja, ensimmäinen alkio on huono jakoalkio: toinen puoli jää aina tyhjäksi ja aikaa kuluu O(n²). Kokeile taulukkoa 1 2 3 4 5 6 tai 3 3 3 3 3.</p>
+</div></section>
+
+<style>
+.cmp{background:var(--panel)}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule)}
+th{font-size:14px;color:var(--mute)}
+td:not(:first-child){font-family:"Source Code Pro",monospace;font-size:15px;white-space:nowrap}
+@media(max-width:600px){table{font-size:14px}.stk thead{display:none}.stk tr{display:grid;padding-block:10px}.stk td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stk td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-family:Lato,sans-serif;color:var(--mute)}}
+</style>
+<section class="band cmp" id="vertailu"><div class="wrap">
+  <h2>Vertailu</h2>
+  <table class="stk">
+    <thead><tr><th>Algoritmi</th><th>Paras</th><th>Keskimäärin</th><th>Pahin</th><th>Lisämuisti</th><th>Rekursiivinen</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Algoritmi">Lisäysjärjestäminen</td><td data-l="Paras">O(n)</td><td data-l="Keskimäärin">O(n²)</td><td data-l="Pahin">O(n²)</td><td data-l="Lisämuisti">O(1)</td><td data-l="Rekursiivinen">ei</td></tr>
+      <tr><td data-l="Algoritmi">Lomitusjärjestäminen</td><td data-l="Paras">O(n log n)</td><td data-l="Keskimäärin">O(n log n)</td><td data-l="Pahin">O(n log n)</td><td data-l="Lisämuisti">O(n)</td><td data-l="Rekursiivinen">kyllä</td></tr>
+      <tr><td data-l="Algoritmi">Pikajärjestäminen</td><td data-l="Paras">O(n log n)</td><td data-l="Keskimäärin">O(n log n)</td><td data-l="Pahin">O(n²)</td><td data-l="Lisämuisti">O(log n)</td><td data-l="Rekursiivinen">kyllä</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<script>
+{
+/*GEN*/
+const W = 36, H = 36, RY = 96, S = 1.5 * W;
+const clone = o => JSON.parse(JSON.stringify(o));
+const flags = (n, idx) => { const f = Array(n).fill(false); for (const i of idx) if (i >= 0 && i < n) f[i] = true; return f; };
+const addPtr = (p, i, t) => { p[i] = p[i] ? p[i] + ',' + t : t; };
+const cx = i => i * S + W / 2;
+const leftX = (l, r) => (cx(l) + cx(r)) / 2 - (r - l + 1) * W / 2;
+const sliceMid = (row, l, r) => row.x + ((l - row.l) + (r - l + 1) / 2) * W;
+const fmt = a => '[' + a.join(', ') + ']';
+
+function genIns(src) {
+  const a = src.slice(), n = a.length, sc = { rows: [], arrows: [] }, F = [];
+  const push = (msg, line) => F.push({ sc: clone(sc), msg, line });
+  const AX = n * W + 84;
+  for (let i = 1; i < n; i++) {
+    const y = (i - 1) * RY * 0.62;
+    sc.rows.push({ id: 'b' + i, x: 0, y, l: 0, vals: a.slice(), shade: flags(n, [i]), div: i });
+    push(`<b>i = ${i}</b>. Harmaa alkio ${a[i]} siirretään oikeaan kohtaan pystyviivan vasemmalla puolella olevassa alkuosassa.`, 'for');
+    const r = { id: 'a' + i, x: AX, y, l: 0, vals: a.slice(), shade: flags(n, [i]), div: i, ptr: {} };
+    sc.rows.push(r);
+    sc.arrows.push({ id: 'h' + i, d: `M${n * W + 14},${y + H / 2} H${AX - 14}` });
+    let j = i - 1;
+    while (true) {
+      if (j < 0) {
+        r.mark = null; r.ptr = {};
+        push(`<b>j = −1</b>: alkio ${a[0]} on edennyt taulukon alkuun, joten while-silmukka päättyy.`, 'while');
+        break;
+      }
+      r.mark = flags(n, [j, j + 1]); r.ptr = { [j]: 'j', [j + 1]: 'j+1' };
+      if (a[j] > a[j + 1]) {
+        push(`Verrataan: array[${j}] = ${a[j]} &gt; array[${j + 1}] = ${a[j + 1]}, joten alkiot vaihdetaan.`, 'while');
+        const t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;
+        r.vals = a.slice(); r.shade = flags(n, [j]);
+        push(`swap: ${a[j]} siirtyi kohtaan ${j}. Sitten j pienenee yhdellä.`, 'swap');
+        j--;
+      } else {
+        push(`Verrataan: array[${j}] = ${a[j]} ≤ array[${j + 1}] = ${a[j + 1]}, joten alkio on oikealla paikallaan ja silmukka päättyy.`, 'while');
+        break;
+      }
+    }
+    r.mark = null; r.ptr = {};
+  }
+  push(`<b>Valmis!</b> Pystyviiva on taulukon lopussa, joten koko taulukko on järjestyksessä: ${fmt(a)}.`, '');
+  return F;
+}
+
+function genMer(src) {
+  const a = src.slice(), n = a.length, sc = { rows: [], arrows: [] }, F = [], stack = [];
+  const push = (msg, line) => F.push({ sc: clone(sc), msg, line, stack: stack.slice() });
+  const dep = (l, r) => l >= r ? 0 : 1 + Math.max(dep(l, (l + r) >> 1), dep(((l + r) >> 1) + 1, r));
+  const D = dep(0, n - 1);
+  const rows = {};
+  const mk = (id, l, r, lvl, vals) => { const o = { id, x: leftX(l, r), y: lvl * RY, l, vals, shade: Array(r - l + 1).fill(false) }; rows[id] = o; sc.rows.push(o); return o; };
+  const arrow = (id, x1, y1, x2, y2) => sc.arrows.push({ id, d: `M${x1},${y1} C${x1},${(y1 + y2) / 2} ${x2},${(y1 + y2) / 2} ${x2},${y2}` });
+  mk('s0_' + (n - 1), 0, n - 1, 0, a.slice());
+  stack.push(`sort(0,${n - 1})`);
+  push(`Kutsutaan <b>sort(0,${n - 1})</b> koko taulukolle ${fmt(a)}.`, 'call');
+  stack.pop();
+  function sort(l, r, d, self) {
+    stack.push(`sort(${l},${r})`);
+    if (l === r) {
+      const row = rows[self]; row.shade[0] = true;
+      push(`sort(${l},${r}): a == b, osassa on vain yksi alkio (${a[l]}). Perustapaus – palataan.`, 'base');
+      row.shade[0] = false; stack.pop(); return self;
+    }
+    const k = (l + r) >> 1, P = rows[self], kids = [];
+    for (const [cl, cr] of [[l, k], [k + 1, r]]) {
+      const id = cl === cr ? 'L' + cl : 's' + cl + '_' + cr;
+      const row = mk(id, cl, cr, cl === cr ? D : d + 1, a.slice(cl, cr + 1));
+      arrow('ar' + id, sliceMid(P, cl, cr), P.y + H + 18, sliceMid(row, cl, cr), row.y - 4);
+      kids.push(id);
+    }
+    push(`sort(${l},${r}): k = (${l}+${r})/2 = <b>${k}</b>. Jaetaan osiin [${l}..${k}] ja [${k + 1}..${r}], jotka järjestetään rekursiivisesti.`, 'split');
+    const fl = sort(l, k, d + 1, kids[0]), fr = sort(k + 1, r, d + 1, kids[1]);
+    const L = rows[fl], R = rows[fr];
+    const M = mk('m' + l + '_' + r, l, r, 2 * D - d, Array(r - l + 1).fill(null));
+    arrow('am' + fl, sliceMid(L, l, k), L.y + H + 18, sliceMid(M, l, k), M.y - 4);
+    arrow('am' + fr, sliceMid(R, k + 1, r), R.y + H + 18, sliceMid(M, k + 1, r), M.y - 4);
+    push(`<b>merge(${l},${k},${k + 1},${r})</b>: lomitetaan järjestetyt osat ${fmt(a.slice(l, k + 1))} ja ${fmt(a.slice(k + 1, r + 1))} aputaulukkoon help.`, 'merge');
+    let a1 = l, a2 = k + 1; const b1 = k, b2 = r;
+    for (let i = l; i <= r; i++) {
+      L.ptr = {}; R.ptr = {};
+      if (a1 <= b1) L.ptr[a1 - l] = 'a1';
+      if (a2 <= b2) R.ptr[a2 - k - 1] = 'a2';
+      let v, msg, line;
+      if (a2 > b2 || (a1 <= b1 && a[a1] <= a[a2])) {
+        v = a[a1]; line = 'left';
+        msg = a2 > b2 ? `Oikea osa on käytetty (a2 &gt; b2), joten help[${i}] = <b>${v}</b> vasemmalta.` : `${a[a1]} ≤ ${a[a2]}, joten help[${i}] = <b>${v}</b> vasemmasta osasta.`;
+        L.mark = flags(k - l + 1, [a1 - l]); R.mark = null; a1++;
+      } else {
+        v = a[a2]; line = 'right';
+        msg = a1 > b1 ? `Vasen osa on käytetty (a1 &gt; b1), joten help[${i}] = <b>${v}</b> oikealta.` : `${a[a1]} &gt; ${a[a2]}, joten help[${i}] = <b>${v}</b> oikeasta osasta.`;
+        R.mark = flags(r - k, [a2 - k - 1]); L.mark = null; a2++;
+      }
+      M.vals[i - l] = v; M.shade = flags(r - l + 1, [i - l]);
+      push(msg, line);
+    }
+    for (let i = l; i <= r; i++) a[i] = M.vals[i - l];
+    L.ptr = {}; R.ptr = {}; L.mark = R.mark = null; M.shade = Array(r - l + 1).fill(false);
+    push(`Kopioidaan help[${l}..${r}] takaisin taulukkoon. Osa [${l}..${r}] on nyt järjestyksessä: ${fmt(a.slice(l, r + 1))}.`, 'copy');
+    stack.pop();
+    return M.id;
+  }
+  sort(0, n - 1, 0, 's0_' + (n - 1));
+  push(`<b>Valmis!</b> Alimmalla rivillä on koko järjestetty taulukko ${fmt(a)}.`, '');
+  return F;
+}
+
+function genQui(src) {
+  const a = src.slice(), n = a.length, sc = { rows: [], arrows: [] }, F = [], stack = [];
+  const push = (msg, line) => F.push({ sc: clone(sc), msg, line, stack: stack.slice() });
+  const sw = (x, y) => { const t = a[x]; a[x] = a[y]; a[y] = t; };
+  function sort(l, r, d, P) {
+    stack.push(`sort(${l},${r})`);
+    if (l >= r) {
+      if (l === r && P) {
+        P.mark = flags(P.vals.length, [l - P.l]);
+        push(`sort(${l},${r}): a &gt;= b, osassa on vain yksi alkio (${a[l]}). Perustapaus – se on jo oikealla paikallaan.`, 'base');
+        P.mark = null;
+      }
+      stack.pop(); return;
+    }
+    const len = r - l + 1, y = 2 * d * RY;
+    const B = { id: 'q' + l + '_' + r, x: leftX(l, r), y, l, vals: a.slice(l, r + 1), shade: flags(len, [0]) };
+    sc.rows.push(B);
+    if (P) sc.arrows.push({ id: 'aq' + B.id, d: `M${sliceMid(P, l, r)},${P.y + H + 18} C${sliceMid(P, l, r)},${(P.y + H + 18 + y - 4) / 2} ${B.x + len * W / 2},${(P.y + H + 18 + y - 4) / 2} ${B.x + len * W / 2},${y - 4}` });
+    const pv = a[l];
+    push(`sort(${l},${r}): kutsutaan <b>pivot(${l},${r})</b>. Jakoalkioksi valitaan osan ensimmäinen alkio <b>${pv}</b> (harmaa).`, 'pv');
+    const A = { id: 'p' + l + '_' + r, x: B.x, y: y + RY, l, vals: a.slice(l, r + 1), shade: flags(len, [0]), ptr: { 0: 'k' } };
+    sc.rows.push(A);
+    sc.arrows.push({ id: 'ad' + A.id, d: `M${B.x + len * W / 2},${y + H + 18} V${y + RY - 4}` });
+    let k = l;
+    push(`k = a = ${l}. Indeksi k osoittaa viimeiseen jakoalkiota pienempään alkioon (aluksi jakoalkioon itseensä).`, 'ka');
+    for (let i = l + 1; i <= r; i++) {
+      const v = a[i];
+      if (v < pv) {
+        k++; sw(i, k);
+        A.vals = a.slice(l, r + 1); A.mark = flags(len, [i - l, k - l]); A.ptr = {}; addPtr(A.ptr, k - l, 'k'); addPtr(A.ptr, i - l, 'i');
+        push(i === k ? `array[${i}] = ${v} &lt; ${pv}: k kasvaa arvoon ${k}. Koska i == k, vaihto ei liikuta mitään.` : `array[${i}] = ${v} &lt; ${pv}: k kasvaa arvoon ${k} ja vaihdetaan array[${i}] ↔ array[${k}].`, 'sw');
+      } else {
+        A.mark = flags(len, [i - l]); A.ptr = {}; addPtr(A.ptr, k - l, 'k'); addPtr(A.ptr, i - l, 'i');
+        push(`array[${i}] = ${v} ≥ ${pv}: ei tehdä mitään.`, 'cmp');
+      }
+    }
+    sw(l, k);
+    A.vals = a.slice(l, r + 1); A.shade = flags(len, [k - l]); A.mark = null; A.ptr = { [k - l]: 'k' };
+    push(`swap(array[${l}], array[${k}]): jakoalkio ${pv} siirtyy kohtaan <b>${k}</b>. Vasemmalla on vain pienempiä, oikealla suurempia tai yhtä suuria – jakoalkio on lopullisella paikallaan.`, 'fin');
+    A.ptr = {};
+    sort(l, k - 1, d + 1, A);
+    sort(k + 1, r, d + 1, A);
+    stack.pop();
+  }
+  sort(0, n - 1, 0, null);
+  push(`<b>Valmis!</b> Jokainen alkio on ollut jakoalkiona tai yksittäisenä osana, joten taulukko on järjestyksessä: ${fmt(a)}.`, '');
+  return F;
+}
+/*ENDGEN*/
+
+const ALG = {
+  ins: { gen: genIns, ex: [5, 2, 4, 2, 6, 1], code: [['for', 'for i = 1 to n-1'], ['for', '  j = i-1'], ['while', '  while j >= 0 and array[j] > array[j+1]'], ['swap', '    swap(array[j], array[j+1])'], ['swap', '    j -= 1']] },
+  mer: { gen: genMer, ex: [5, 1, 2, 9, 7, 5, 4, 2], code: [['call', 'sort(a,b)'], ['base', '  if a == b'], ['base', '    return'], ['split', '  k = (a+b)/2'], ['', '  sort(a,k)'], ['', '  sort(k+1,b)'], ['merge', '  merge(a,k,k+1,b)'], ['', ''], ['merge', 'merge(a1, b1, a2, b2)'], ['merge', '  a = a1, b = b2'], ['left right', '  for i = a to b'], ['left right', '    if a2 > b2 or (a1 <= b1 and'], ['left right', '        array[a1] <= array[a2])'], ['left', '      help[i] = array[a1]'], ['left', '      a1 += 1'], ['right', '    else'], ['right', '      help[i] = array[a2]'], ['right', '      a2 += 1'], ['copy', '  for i = a to b'], ['copy', '    array[i] = help[i]']] },
+  qui: { gen: genQui, ex: [5, 1, 2, 9, 7, 5, 4, 2], code: [['', 'sort(a, b)'], ['base', '  if a >= b'], ['base', '    return'], ['pv', '  k = pivot(a,b)'], ['', '  sort(a, k-1)'], ['', '  sort(k+1, b)'], ['', ''], ['pv', 'pivot(a,b)'], ['ka', '  k = a'], ['cmp sw', '  for i = a+1 to b'], ['cmp sw', '    if array[i] < array[a]'], ['sw', '      k += 1'], ['sw', '      swap(array[i], array[k])'], ['fin', '  swap(array[a], array[k])'], ['fin', '  return k']] }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function bbox(F) {
+  let x0 = 1e9, x1 = -1e9, y1 = 0;
+  for (const f of F) for (const r of f.sc.rows) { x0 = Math.min(x0, r.x); x1 = Math.max(x1, r.x + r.vals.length * W); y1 = Math.max(y1, r.y + H + 22); }
+  return [x0 - 14, -14, x1 - x0 + 28, y1 + 14];
+}
+
+function svgOf(f, prev, uid) {
+  const old = new Set(prev ? prev.sc.rows.map(r => r.id).concat(prev.sc.arrows.map(a => a.id)) : []);
+  let s = `<defs><marker id="ah${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>`;
+  for (const a of f.sc.arrows) s += `<path class="c-arr${old.has(a.id) ? '' : ' new'}" d="${a.d}" marker-end="url(#ah${uid})"/>`;
+  for (const r of f.sc.rows) {
+    s += `<g class="${old.has(r.id) ? '' : 'new'}">`;
+    r.vals.forEach((v, c) => {
+      const x = r.x + c * W;
+      s += `<rect class="c-cell${r.shade[c] ? ' sh' : ''}" x="${x}" y="${r.y}" width="${W}" height="${H}"/>`;
+      if (v != null) s += `<text class="c-num" x="${x + W / 2}" y="${r.y + H / 2 + 1}">${esc(v)}</text>`;
+      if (r.mark && r.mark[c]) s += `<rect class="c-mark" x="${x + 1.5}" y="${r.y + 1.5}" width="${W - 3}" height="${H - 3}"/>`;
+      if (r.ptr && r.ptr[c]) s += `<text class="c-ptr" x="${x + W / 2}" y="${r.y + H + 15}">${esc(r.ptr[c])}</text>`;
+    });
+    if (r.div != null) { const x = r.x + (r.div + 1) * W; s += `<line class="c-div" x1="${x}" x2="${x}" y1="${r.y - 9}" y2="${r.y + H + 9}"/>`; }
+    s += '</g>';
+  }
+  return s;
+}
+
+let UID = 0;
+function widget(el) {
+  const cfg = ALG[el.dataset.alg], uid = ++UID;
+  el.innerHTML = `<div class="w-main">
+    <div class="w-bar">
+      <button class="btn" data-a="first" aria-label="Alkuun" title="Alkuun">⏮</button>
+      <button class="btn" data-a="prev" aria-label="Edellinen askel" title="Edellinen (←)">◀</button>
+      <button class="btn go" data-a="play">▶ Toista</button>
+      <button class="btn" data-a="next" aria-label="Seuraava askel" title="Seuraava (→)">▶</button>
+      <button class="btn" data-a="last" aria-label="Loppuun" title="Loppuun">⏭</button>
+      <select class="w-speed" aria-label="Nopeus"><option value="1600">Hidas</option><option value="900" selected>Normaali</option><option value="400">Nopea</option></select>
+      <span class="w-count"></span>
+    </div>
+    <p class="w-msg" aria-live="polite"></p>
+    <div class="w-stack"></div>
+    <div class="w-fig"><svg role="img" aria-label="Algoritmin kuva" style="color:var(--mute)"></svg></div>
+  </div>
+  <aside class="w-side">
+    <h3>Pseudokoodi (luentokalvot)</h3>
+    <pre class="w-code">${cfg.code.map(([id, t]) => `<div data-id="${id}">${esc(t) || ' '}</div>`).join('')}</pre>
+    <div class="w-in">
+      <label>Oma taulukko (2–10 lukua, 0–99)<input type="text" inputmode="numeric" placeholder="${cfg.ex.join(' ')}"></label>
+      <button class="btn" data-a="use">Käytä</button>
+      <button class="btn" data-a="ex">Kalvojen esimerkki</button>
+      <p class="w-err"></p>
+    </div>
+  </aside>`;
+  const q = s => el.querySelector(s), svg = q('svg');
+  let F = [], cur = 0, timer = null;
+  const load = arr => {
+    stop(); F = cfg.gen(arr); cur = 0;
+    const [x, y, w, h] = bbox(F);
+    svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+    svg.setAttribute('width', Math.round(w)); svg.setAttribute('height', Math.round(h));
+    svg.style.minWidth = Math.round(Math.min(w, 520) * 0.75) + 'px';
+    show(null);
+  };
+  const show = prev => {
+    const f = F[cur];
+    svg.innerHTML = svgOf(f, prev, uid);
+    q('.w-msg').innerHTML = f.msg;
+    q('.w-stack').textContent = f.stack && f.stack.length ? 'Kutsupino: ' + f.stack.join(' › ') : (f.stack ? 'Kutsupino: tyhjä' : '');
+    q('.w-count').textContent = 'askel ' + (cur + 1) + ' / ' + F.length;
+    el.querySelectorAll('.w-code div').forEach(d => d.classList.toggle('on', !!f.line && d.dataset.id.split(' ').includes(f.line)));
+  };
+  const go = i => { const p = F[cur]; const n = Math.max(0, Math.min(F.length - 1, i)); if (n === cur) return; cur = n; show(p); };
+  const stop = () => { clearInterval(timer); timer = null; q('[data-a=play]').textContent = '▶ Toista'; };
+  const play = () => {
+    if (timer) return stop();
+    if (cur >= F.length - 1) { cur = 0; show(null); }
+    q('[data-a=play]').textContent = '⏸ Tauko';
+    timer = setInterval(() => { if (cur >= F.length - 1) return stop(); go(cur + 1); }, +q('.w-speed').value);
+  };
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const act = b.dataset.a;
+    if (act === 'play') return play();
+    if (act === 'use') {
+      const nums = q('input').value.split(/[\s,;]+/).filter(Boolean).map(Number);
+      if (nums.length < 2 || nums.length > 10 || nums.some(v => !Number.isInteger(v) || v < 0 || v > 99)) { q('.w-err').textContent = 'Anna 2–10 kokonaislukua väliltä 0–99 välilyönneillä tai pilkuilla eroteltuna.'; return; }
+      q('.w-err').textContent = ''; return load(nums);
+    }
+    if (act === 'ex') { q('input').value = ''; q('.w-err').textContent = ''; return load(cfg.ex); }
+    stop();
+    if (act === 'first') go(0); else if (act === 'prev') go(cur - 1); else if (act === 'next') go(cur + 1); else if (act === 'last') go(F.length - 1);
+  });
+  q('.w-speed').addEventListener('change', () => { if (timer) { stop(); play(); } });
+  q('input').addEventListener('keydown', e => { if (e.key === 'Enter') q('[data-a=use]').click(); });
+  el.addEventListener('keydown', e => {
+    if (e.target.matches('input,select')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); stop(); go(cur + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); stop(); go(cur - 1); }
+  });
+  load(cfg.ex);
+}
+document.querySelectorAll('.widget').forEach(widget);
+}
+</script>
+</body>
+</html>
