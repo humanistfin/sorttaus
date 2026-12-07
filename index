@@ -22,7 +22,7 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 </style>
 </head>
 <body>
-
+<p><a href="sorttaus_ja_aika">Sorttaus ja aikavaativuus</a></p>
 <style>
 .hero{border-bottom:1px solid var(--rule)}
 .hero .kick{font-weight:700;color:var(--mute);margin:0 0 6px}
@@ -386,6 +386,6 @@ document.querySelectorAll('.widget').forEach(widget);
 }
 </script>
 
-<p><a href="sorttaus_ja_aika">Sorttaus ja aikavaativuus</a></p>
+
 </body>
 </html>
