@@ -7,6 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=STIX+Two+Text:wght@400&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
 <style>
+/* VOICE: luentomateriaalin jatke – selkeä, rauhallinen, kalvojen ilme
+   IDEA: kalvojen laatikkotaulukot ja puut, jotka piirtyvät askel kerrallaan pseudokoodin tahdissa
+   PICTURE: SVG-kuva (rivit, harmaat korostukset, pystyviivat, nuolet), vieressä pseudokoodi korostettuna
+   COLOUR and TYPE: valkoinen, muste, kalvojen harmaa korostus #bfbfbf ja Centrian punainen; Lato + STIX Two (numerot) + Source Code Pro
+   LAYOUT: otsikko, kolme algoritmiosiota (teksti, kuva + koodi), vertailutaulukko */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#141416);--ink:light-dark(#1d1d1f,#ececec);--mute:light-dark(#5f6368,#a3a3a8);--rule:light-dark(#e3e3e3,#2e2e33);--panel:light-dark(#f5f5f5,#1d1d21);--red:light-dark(#e10e49,#ff5c85);--shade:light-dark(#bfbfbf,#5b5b61);--cell:light-dark(#ffffff,#1b1b1f);--hl:light-dark(#fde7ee,#3a1a24)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -23,24 +28,21 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 </head>
 <body>
 
-
-
 <style>
 .hero{border-bottom:1px solid var(--rule)}
 .hero .kick{font-weight:700;color:var(--mute);margin:0 0 6px}
 .hero p.intro{max-width:70ch;margin:14px 0 20px}
 .toc{display:flex;flex-wrap:wrap;gap:8px}
 .toc a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--rule);border-radius:22px;color:var(--ink);text-decoration:none;font-weight:700}
+.toc a.ext{background:var(--red);border-color:var(--red);color:#fff}
 .toc a:hover{border-color:var(--red);color:var(--red)}
 </style>
 <header class="band hero"><div class="wrap">
   <p class="kick">Algoritmit ja tietorakenteet · Rekursio ja järjestäminen</p>
   <h1>Järjestäminen – visualisoinnit</h1>
-  <p class="intro">Jokainen kuva piirtyy askel kerrallaan, ja oikealla korostuu se pseudokoodin rivi, joka on suorituksessa. Harmaa ruutu on kulloinkin siirrettävä alkio tai jakoalkio, punaisella reunuksella merkityt ruudut ovat vertailussa. Voit kokeilla myös omaa taulukkoa oletustaulukkojen lisäksi.</p>
-  <nav class="toc"><a href="#lisays">Lisäysjärjestäminen</a><a href="#lomitus">Lomitusjärjestäminen</a><a href="#pika">Pikajärjestäminen</a><a href="#vertailu">Vertailu</a></nav>
+  <p class="intro">Jokainen kuva piirtyy askel kerrallaan samalla tavalla kuin luentokalvoissa, ja oikealla korostuu se pseudokoodin rivi, joka on suorituksessa. Harmaa ruutu on kulloinkin siirrettävä alkio tai jakoalkio, punaisella reunuksella merkityt ruudut ovat vertailussa. Oletuksena käytetään kalvojen esimerkkitaulukoita, mutta voit kokeilla myös omaa taulukkoa.</p>
+  <nav class="toc"><a href="#lisays">Lisäysjärjestäminen</a><a href="#lomitus">Lomitusjärjestäminen</a><a href="#pika">Pikajärjestäminen</a><a href="#vertailu">Vertailu</a><a class="ext" href="sorttaus_ja_aika.html">Askellus C#-koodilla →</a></nav>
 </div></header>
-
-
 
 <style>
 .alg{border-bottom:1px solid var(--rule)}
@@ -389,7 +391,5 @@ function widget(el) {
 document.querySelectorAll('.widget').forEach(widget);
 }
 </script>
-
-<p><a href="sorttaus_ja_aika.html">Sorttaus ja aikavaativuus</a></p>
 </body>
 </html>
