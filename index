@@ -385,5 +385,7 @@ function widget(el) {
 document.querySelectorAll('.widget').forEach(widget);
 }
 </script>
+
+<p><a href="sorttaus_ja_aika">Sorttaus ja aikavaativuus</a></p>
 </body>
 </html>
